@@ -1,0 +1,306 @@
+{
+    "metrics": {
+        "graphql_operation_duration": {
+            "min": 19.6636,
+            "med": 210.0475,
+            "max": 1155.3297,
+            "p(90)": 462.8006100000006,
+            "p(95)": 572.69946,
+            "avg": 271.10131315685146
+        },
+        "data_sent": {
+            "count": 5979020,
+            "rate": 384703.47655156505
+        },
+        "data_received": {
+            "count": 40599912,
+            "rate": 2612288.8523683823
+        },
+        "http_req_blocked": {
+            "p(95)": 0,
+            "avg": 0.45982045019473244,
+            "min": 0,
+            "med": 0,
+            "max": 99.8928,
+            "p(90)": 0
+        },
+        "vus": {
+            "value": 300,
+            "min": 300,
+            "max": 300
+        },
+        "vus_max": {
+            "min": 300,
+            "max": 300,
+            "value": 300
+        },
+        "iterations": {
+            "count": 2164,
+            "rate": 139.23658446661608
+        },
+        "http_reqs": {
+            "count": 15149,
+            "rate": 974.7204334957333
+        },
+        "checks": {
+            "passes": 45445,
+            "fails": 0,
+            "value": 1
+        },
+        "iteration_duration": {
+            "avg": 2105.3439347042536,
+            "min": 529.8276,
+            "med": 2162.0072,
+            "max": 2730.5208,
+            "p(90)": 2553.1877400000003,
+            "p(95)": 2678.2598
+        },
+        "http_req_receiving": {
+            "avg": 0.1276381741369066,
+            "min": 0,
+            "med": 0,
+            "max": 40.0007,
+            "p(90)": 0.537,
+            "p(95)": 0.7006999999999992
+        },
+        "http_req_duration": {
+            "p(90)": 462.75074000000035,
+            "p(95)": 572.6957399999999,
+            "avg": 271.08348348405747,
+            "min": 0.9996,
+            "med": 210.0397,
+            "max": 1155.3297,
+            "thresholds": {
+                "p(90)<300": true,
+                "p(95)<500": true
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 271.08348348405747,
+            "min": 0.9996,
+            "med": 210.0397,
+            "max": 1155.3297,
+            "p(90)": 462.75074000000035,
+            "p(95)": 572.6957399999999
+        },
+        "graphql_error_rate": {
+            "passes": 0,
+            "fails": 15148,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_sending": {
+            "avg": 0.049572664862367215,
+            "min": 0,
+            "med": 0,
+            "max": 18.7357,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_waiting": {
+            "p(95)": 572.5881799999997,
+            "avg": 270.90627264505963,
+            "min": 0.9996,
+            "med": 209.9173,
+            "max": 1154.5317,
+            "p(90)": 462.47198000000014
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 15149,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_connecting": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.44575856492177685,
+            "min": 0,
+            "med": 0,
+            "max": 95.9467
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                    "setup: /health is 200": {
+                        "name": "setup: /health is 200",
+                        "path": "::setup::setup: /health is 200",
+                        "id": "744958f3c9f68a07de694fb9d68dfe39",
+                        "passes": 1,
+                        "fails": 0
+                    }
+                }
+            }
+        },
+        "checks": {
+            "listReleases: HTTP 200": {
+                "name": "listReleases: HTTP 200",
+                "path": "::listReleases: HTTP 200",
+                "id": "cc125a3aef5954e116042c6e21460815",
+                "passes": 2164,
+                "fails": 0
+            },
+            "listReleases: no GraphQL errors": {
+                "name": "listReleases: no GraphQL errors",
+                "path": "::listReleases: no GraphQL errors",
+                "id": "5d9c5d832b65e0fd943b6eefde924107",
+                "passes": 2164,
+                "fails": 0
+            },
+            "listReleases: has data": {
+                "path": "::listReleases: has data",
+                "id": "6f31069574d764fbe713dfcf5f7f1f9e",
+                "passes": 2164,
+                "fails": 0,
+                "name": "listReleases: has data"
+            },
+            "createRelease: HTTP 200": {
+                "name": "createRelease: HTTP 200",
+                "path": "::createRelease: HTTP 200",
+                "id": "5472967bc9f24227d55b7990c7ed2bf6",
+                "passes": 2164,
+                "fails": 0
+            },
+            "createRelease: no GraphQL errors": {
+                "passes": 2164,
+                "fails": 0,
+                "name": "createRelease: no GraphQL errors",
+                "path": "::createRelease: no GraphQL errors",
+                "id": "d957751e7e8a005887adb3774620f21e"
+            },
+            "createRelease: has data": {
+                "name": "createRelease: has data",
+                "path": "::createRelease: has data",
+                "id": "69b9db149ec29f8d448c2977b28c1850",
+                "passes": 2164,
+                "fails": 0
+            },
+            "getRelease: HTTP 200": {
+                "fails": 0,
+                "name": "getRelease: HTTP 200",
+                "path": "::getRelease: HTTP 200",
+                "id": "0526c96cc14e86cc786f4ba74c34f26d",
+                "passes": 2164
+            },
+            "getRelease: no GraphQL errors": {
+                "id": "cc26e62884f357ccd89a59c872e9a8a3",
+                "passes": 2164,
+                "fails": 0,
+                "name": "getRelease: no GraphQL errors",
+                "path": "::getRelease: no GraphQL errors"
+            },
+            "getRelease: has data": {
+                "path": "::getRelease: has data",
+                "id": "ce72c0d15e2bff3b7890c64aaa3fcdd5",
+                "passes": 2164,
+                "fails": 0,
+                "name": "getRelease: has data"
+            },
+            "toggleReleaseStep: HTTP 200": {
+                "fails": 0,
+                "name": "toggleReleaseStep: HTTP 200",
+                "path": "::toggleReleaseStep: HTTP 200",
+                "id": "d98aea625a5a014005570d13d9de2e40",
+                "passes": 2164
+            },
+            "toggleReleaseStep: no GraphQL errors": {
+                "name": "toggleReleaseStep: no GraphQL errors",
+                "path": "::toggleReleaseStep: no GraphQL errors",
+                "id": "30373c1853787dff70fc530422e0b0d7",
+                "passes": 2164,
+                "fails": 0
+            },
+            "toggleReleaseStep: has data": {
+                "fails": 0,
+                "name": "toggleReleaseStep: has data",
+                "path": "::toggleReleaseStep: has data",
+                "id": "1fde8608be4301d1dde57bd4de3a54e8",
+                "passes": 2164
+            },
+            "updateRelease: HTTP 200": {
+                "name": "updateRelease: HTTP 200",
+                "path": "::updateRelease: HTTP 200",
+                "id": "9eb4d5c1094e21cde2788d3ad9607fc2",
+                "passes": 2164,
+                "fails": 0
+            },
+            "updateRelease: no GraphQL errors": {
+                "path": "::updateRelease: no GraphQL errors",
+                "id": "14b570bee10c16bca1a328cf3693098a",
+                "passes": 2164,
+                "fails": 0,
+                "name": "updateRelease: no GraphQL errors"
+            },
+            "updateRelease: has data": {
+                "name": "updateRelease: has data",
+                "path": "::updateRelease: has data",
+                "id": "95d260426c3e6d3dc0d05a67464e4b69",
+                "passes": 2164,
+                "fails": 0
+            },
+            "toggleReleaseStepOff: HTTP 200": {
+                "name": "toggleReleaseStepOff: HTTP 200",
+                "path": "::toggleReleaseStepOff: HTTP 200",
+                "id": "e06b0b40361028a774db61067181867d",
+                "passes": 2164,
+                "fails": 0
+            },
+            "toggleReleaseStepOff: no GraphQL errors": {
+                "name": "toggleReleaseStepOff: no GraphQL errors",
+                "path": "::toggleReleaseStepOff: no GraphQL errors",
+                "id": "4d885c479660f0bd91e59aff77f50e9d",
+                "passes": 2164,
+                "fails": 0
+            },
+            "toggleReleaseStepOff: has data": {
+                "name": "toggleReleaseStepOff: has data",
+                "path": "::toggleReleaseStepOff: has data",
+                "id": "0c2312602d7579505b4c28c5a081e92f",
+                "passes": 2164,
+                "fails": 0
+            },
+            "deleteRelease: HTTP 200": {
+                "path": "::deleteRelease: HTTP 200",
+                "id": "be427be2e1d94ef0844295d22df8758f",
+                "passes": 2164,
+                "fails": 0,
+                "name": "deleteRelease: HTTP 200"
+            },
+            "deleteRelease: no GraphQL errors": {
+                "name": "deleteRelease: no GraphQL errors",
+                "path": "::deleteRelease: no GraphQL errors",
+                "id": "7cba37d560bcc7b6265dd76425d17a54",
+                "passes": 2164,
+                "fails": 0
+            },
+            "deleteRelease: has data": {
+                "passes": 2164,
+                "fails": 0,
+                "name": "deleteRelease: has data",
+                "path": "::deleteRelease: has data",
+                "id": "dc9f7196948e832c5103e5c4f01ba3f8"
+            }
+        },
+        "name": ""
+    }
+}
