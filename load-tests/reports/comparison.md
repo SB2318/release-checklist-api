@@ -1,37 +1,35 @@
-# Benchmark Comparison Report (Baseline vs. Hardened)
+# Benchmark Comparison Report
 
-## Status: Not Executed Yet
+## Current Status
 
-No live benchmark numbers have been recorded yet because:
-1. Local `.env` points to `eventra_db` (another project's database without the `releases` table), and the local PostgreSQL user does not have `CREATEDB` permission (`42501 permission denied to create database`).
-2. AWS CLI (`aws`) is not installed and no Lightsail host / SSH target has been provided yet.
+- **Local hardened build (`HEAD`) vs local PostgreSQL (`release_checklist`):** **Executed** (see [baseline.md](baseline.md) and [optimized.md](optimized.md)).
+- **Pre-hardening commit (`3b9e8c2`) comparison:** **Not executed yet** (keeping local and production environments strictly separated).
+- **AWS Lightsail production benchmark:** **Pending deployment.**
 
-No results have been fabricated or estimated.
+## Local Measured Summary (`HEAD` on `release_checklist`)
 
-## Valid Baseline Distinction (from Git History)
+| Metric | Value (50 VUs — Peak RPS) | Value (200 VUs — Highest Stable) | Value (300 VUs — Threshold Crossed) |
+|---|---:|---:|---:|
+| Total requests (15s) | 19,664 | 15,527 | 15,149 |
+| Requests per second | 1,292.18 | 995.92 | 974.72 |
+| Average latency (ms) | 9.52 | 167.77 | 271.08 |
+| p90 latency (ms) | 22.14 | 274.77 | 462.75 |
+| p95 latency (ms) | 27.63 | 314.13 | 572.70 |
+| HTTP error rate | 0.00% | 0.00% | 0.00% |
+| GraphQL error rate | 0.00% | 0.00% | 0.00% |
+| Failed checks | 0 / 58,990 | 0 / 46,579 | 0 / 45,445 |
+| Dropped iterations | 0 | 0 | 0 |
 
-Git history **does** preserve the pre-hardening implementation at commit **`3b9e8c2`** (`feat: implement GraphQL API for release management with resolvers and service integration`), before:
-- GraphQL depth and complexity validation rules
-- Configurable `pg` pool timeouts / `statement_timeout`
-- Production CORS allowlist and explicit JSON body limit
-- `/ready` database readiness endpoint
-- Swagger UI / OpenAPI docs
+## Valid Before/After Comparison (Once Deployed to Lightsail)
 
-To run a valid before/after comparison on the **same Lightsail instance and database**:
-1. Benchmark commit `3b9e8c2` with `load-tests/run-benchmarks.ps1` → save to `baseline.md`.
-2. Deploy current `HEAD` and run the identical workload → save to `optimized.md`.
-3. Fill in the measured comparison table below.
+Do not compare local numbers directly against AWS Lightsail numbers. To run a valid comparison on the **same Lightsail instance and database**:
+1. Deploy pre-hardening commit `3b9e8c2` and run `load-tests/run-benchmarks.ps1`.
+2. Deploy current `HEAD` and run the identical workload.
+3. Update the table below with those two same-environment runs.
 
-## Comparison Table
-
-| Metric | Baseline (`3b9e8c2`) | Hardened (`HEAD`) |
+| Metric | Lightsail Baseline (`3b9e8c2`) | Lightsail Hardened (`HEAD`) |
 |---|---|---|
-| Maximum stable concurrency | Pending measurement | Pending measurement |
-| Highest tested concurrency | Pending measurement | Pending measurement |
-| Requests per second | Pending measurement | Pending measurement |
-| Average latency (ms) | Pending measurement | Pending measurement |
-| p90 latency (ms) | Pending measurement | Pending measurement |
-| p95 latency (ms) | Pending measurement | Pending measurement |
-| Error rate (%) | Pending measurement | Pending measurement |
-| Failed checks | Pending measurement | Pending measurement |
-| Dropped iterations | Pending measurement | Pending measurement |
+| Maximum stable concurrency | Pending deployment | Pending deployment |
+| Requests per second | Pending deployment | Pending deployment |
+| p95 latency | Pending deployment | Pending deployment |
+| Error rate | Pending deployment | Pending deployment |

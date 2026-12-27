@@ -154,7 +154,20 @@ Run progressive concurrency benchmarks (10, 25, 50, 100, 200, 300 VUs) against t
 powershell -ExecutionPolicy Bypass -File load-tests/run-benchmarks.ps1 -ApiUrl "https://YOUR-DOMAIN" -Duration "30s"
 ```
 
-Reports (currently pending live Lightsail deployment):
-- [load-tests/reports/baseline.md](load-tests/reports/baseline.md)
-- [load-tests/reports/optimized.md](load-tests/reports/optimized.md)
-- [load-tests/reports/comparison.md](load-tests/reports/comparison.md)
+Reports:
+- [load-tests/reports/baseline.md](load-tests/reports/baseline.md) — measured local k6 results (10–300 VUs)
+- [load-tests/reports/optimized.md](load-tests/reports/optimized.md) — hardened build summary & evidence-based recommendations
+- [load-tests/reports/comparison.md](load-tests/reports/comparison.md) — local summary & pending Lightsail comparison
+
+### Latest Local Benchmark (`k6 v2.4.0`, `15s` per level, `DB_POOL_MAX=10`)
+
+| VUs | Total Reqs | RPS | Avg (ms) | p90 (ms) | p95 (ms) | Error % | Failed Checks |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 4,390 | 287.98 | 5.64 | 8.92 | 12.30 | 0.00% | 0 |
+| 25 | 11,005 | 725.98 | 5.42 | 11.32 | 14.39 | 0.00% | 0 |
+| 50 | 19,664 | 1,292.18 | 9.52 | 22.14 | 27.63 | 0.00% | 0 |
+| 100 | 19,636 | 1,279.62 | 48.19 | 80.30 | 91.91 | 0.00% | 0 |
+| 200 | 15,527 | 995.92 | 167.77 | 274.77 | 314.13 | 0.00% | 0 |
+| 300 | 15,149 | 974.72 | 271.08 | 462.75 | 572.70 | 0.00% | 0 |
+
+Peak throughput was **1,292.18 RPS at 50 VUs**; highest tested stable concurrency (all thresholds passing) was **200 VUs**; `p90`/`p95` thresholds were first crossed at **300 VUs** with **0.00% errors**. *(Lightsail production benchmarks are still pending deployment.)*
