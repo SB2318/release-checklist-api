@@ -1,53 +1,25 @@
 {
-  "name": "release-checklist-api",
+  "name": "release-checklist-web",
+  "private": true,
   "version": "1.0.0",
-  "description": "A GraphQL-powered backend for managing software releases and tracking release checklist progress.",
-  "main": "dist/server.js",
+  "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "test": "vitest run",
-    "test:watch": "vitest watch",
-    "lint": "eslint . --ext .ts",
-    "lint:fix": "eslint . --ext .ts --fix",
-    "test:coverage": "vitest run --coverage",
-    "db:create": "node-pg-migrate create -f .migration.json",
-    "db:up": "node-pg-migrate up -f .migration.json --envPath .env",
-    "db:down": "node-pg-migrate down -f .migration.json --envPath .env"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/SB2318/release-checklist-api.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/SB2318/release-checklist-api/issues"
-  },
-  "homepage": "https://github.com/SB2318/release-checklist-api#readme",
   "dependencies": {
-    "@apollo/server": "^6.0.1",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "graphql": "^17.1.0",
-    "graphql-tag": "^2.13.0",
-    "node-pg-migrate": "^9.0.1",
-    "pg": "^8.23.1",
-    "zod": "^4.6.7"
+    "@apollo/client": "^3.13.8",
+    "graphql": "^16.10.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.12",
-    "@types/pg": "^8.23.1",
-    "@types/supertest": "^7.2.1",
-    "supertest": "^7.3.2",
-    "tsx": "^4.23.16",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
   }
 }

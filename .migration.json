@@ -1,5 +1,0 @@
-{
-  "migrations-dir": "src/db/migrations",
-  "migrations-table": "pgmigrations",
-  "check-order": true
-}
