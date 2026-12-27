@@ -7,7 +7,8 @@ Single-instance deployment running Docker Compose with:
 - **One-shot `migrate` service** (`node-pg-migrate up`)
 
 ## 1. Create or select a Lightsail Linux instance
-1. In AWS Lightsail, create an **Ubuntu 24.04 LTS** instance (recommended minimum: **1 GB RAM / 2 vCPU** for load testing; 512 MB can OOM during builds).
+1. In AWS Lightsail, create an **Ubuntu 24.04 LTS** instance.
+   - **Memory note:** PostgreSQL 16 + Node.js API + Caddy run comfortably on **1 GB RAM + 1 GB swap** at idle, and **2 GB RAM / 2 vCPU** is recommended if building Docker images directly on the instance or running 100–300 VU k6 benchmarks. (512 MB can OOM during `docker build`.)
 2. Attach a **Static IP** and point your DNS `A` record (`YOUR-DOMAIN`) to it.
 
 ## 2. Configure Lightsail firewall rules

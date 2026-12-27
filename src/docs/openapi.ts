@@ -104,7 +104,8 @@ export const openApiSpec = {
         description: [
           "Single endpoint exposing all Release Checklist queries and mutations.",
           "",
-          "Predefined `stepId` values: " + stepIds.map((id) => `\`${id}\``).join(", "),
+          "Predefined `stepId` values: " +
+            stepIds.map((id) => `\`${id}\``).join(", "),
         ].join("\n"),
         requestBody: {
           required: true,
@@ -377,29 +378,121 @@ export const openApiSpec = {
   },
 } as const;
 
+// Self-contained OpenAPI / Swagger UI viewer with zero external CDN dependencies.
 export const swaggerUiHtml = `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Release Checklist API — Swagger UI</title>
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"
-    />
+    <title>Release Checklist API — Swagger / OpenAPI</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+      header { background: #0f172a; color: #f8fafc; padding: 1.25rem 2rem; }
+      header h1 { margin: 0 0 0.25rem; font-size: 1.4rem; }
+      header a { color: #7dd3fc; font-size: 0.9rem; }
+      main { max-width: 960px; margin: 1.5rem auto; padding: 0 1.25rem 3rem; }
+      .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+      .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; margin-right: 0.5rem; }
+      .GET { background: #dbeafe; color: #1d4ed8; }
+      .POST { background: #dcfce7; color: #15803d; }
+      pre { background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+      button { background: #2563eb; color: #fff; border: 0; padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+      button:hover { background: #1d4ed8; }
+      textarea { width: 100%; min-height: 110px; font-family: ui-monospace, monospace; font-size: 0.85rem; padding: 0.5rem; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; }
+    </style>
   </head>
   <body>
-    <div id="swagger-ui"></div>
-    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <header>
+      <h1 id="api-title">Release Checklist API</h1>
+      <div><a href="/api-docs.json" target="_blank" rel="noopener">/api-docs.json (OpenAPI 3.0.3)</a></div>
+    </header>
+    <main id="swagger-ui">Loading OpenAPI specification...</main>
     <script>
-      window.onload = function () {
-        window.ui = SwaggerUIBundle({
-          url: "/api-docs.json",
-          dom_id: "#swagger-ui",
-          deepLinking: true,
-          persistAuthorization: false,
-        });
-      };
+      (async function () {
+        const root = document.getElementById("swagger-ui");
+        try {
+          const res = await fetch("/api-docs.json");
+          const spec = await res.json();
+          document.getElementById("api-title").textContent = spec.info.title + " v" + spec.info.version;
+          root.innerHTML = "";
+
+          const intro = document.createElement("div");
+          intro.className = "card";
+          intro.innerHTML = "<strong>Endpoints</strong>";
+          root.appendChild(intro);
+
+          for (const [path, methods] of Object.entries(spec.paths)) {
+            for (const [method, op] of Object.entries(methods)) {
+              const m = method.toUpperCase();
+              const card = document.createElement("div");
+              card.className = "card";
+              card.innerHTML =
+                '<div><span class="badge ' + m + '">' + m + '</span><code>' + path + '</code> — ' +
+                (op.summary || "") + '</div>';
+
+              if (m === "GET") {
+                const btn = document.createElement("button");
+                btn.textContent = "Execute";
+                btn.style.marginTop = "0.5rem";
+                const out = document.createElement("pre");
+                out.style.display = "none";
+                btn.onclick = async () => {
+                  const r = await fetch(path);
+                  out.style.display = "block";
+                  out.textContent = "HTTP " + r.status + "\\n" + JSON.stringify(await r.json(), null, 2);
+                };
+                card.appendChild(btn);
+                card.appendChild(out);
+              } else if (m === "POST") {
+                const examples = op.requestBody?.content?.["application/json"]?.examples || {};
+                const firstKey = Object.keys(examples)[0];
+                const select = document.createElement("select");
+                select.style.marginTop = "0.5rem";
+                for (const [k, ex] of Object.entries(examples)) {
+                  const opt = document.createElement("option");
+                  opt.value = k;
+                  opt.textContent = ex.summary || k;
+                  select.appendChild(opt);
+                }
+                const ta = document.createElement("textarea");
+                ta.style.marginTop = "0.5rem";
+                ta.value = firstKey ? JSON.stringify(examples[firstKey].value, null, 2) : "{}";
+                select.onchange = () => {
+                  ta.value = JSON.stringify(examples[select.value].value, null, 2);
+                };
+                const btn = document.createElement("button");
+                btn.textContent = "Execute POST";
+                btn.style.marginTop = "0.5rem";
+                const out = document.createElement("pre");
+                out.style.display = "none";
+                btn.onclick = async () => {
+                  const r = await fetch(path, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: ta.value,
+                  });
+                  out.style.display = "block";
+                  out.textContent = "HTTP " + r.status + "\\n" + JSON.stringify(await r.json(), null, 2);
+                };
+                card.appendChild(select);
+                card.appendChild(ta);
+                card.appendChild(btn);
+                card.appendChild(out);
+              }
+
+              root.appendChild(card);
+            }
+          }
+
+          const schemasCard = document.createElement("div");
+          schemasCard.className = "card";
+          schemasCard.innerHTML = "<strong>Schemas</strong><pre>" +
+            JSON.stringify(spec.components.schemas, null, 2).replace(/</g, "&lt;") + "</pre>";
+          root.appendChild(schemasCard);
+        } catch (err) {
+          root.textContent = "Failed to load /api-docs.json: " + err.message;
+        }
+      })();
     </script>
   </body>
 </html>`;

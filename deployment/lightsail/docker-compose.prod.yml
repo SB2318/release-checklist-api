@@ -27,7 +27,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-release_checklist}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set (deploy.sh URL-encodes credentials automatically)}
     command: ["npx", "node-pg-migrate", "up", "-f", ".migration.json"]
     networks:
       - internal
@@ -44,7 +44,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: ${PORT:-4000}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-release_checklist}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set (deploy.sh URL-encodes credentials automatically)}
       DB_SSL: "false"
       DB_POOL_MAX: ${DB_POOL_MAX:-10}
       DB_IDLE_TIMEOUT_MS: ${DB_IDLE_TIMEOUT_MS:-30000}
