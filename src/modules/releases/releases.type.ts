@@ -1,3 +1,5 @@
+import type { ReleaseStatus } from "../../constants/calculate-status";
+
 export interface ReleaseRecord {
   id: string;
   name: string;
@@ -6,4 +8,7 @@ export interface ReleaseRecord {
   completed_steps: string[];
   created_at: Date;
   updated_at: Date;
+}
+export interface ReleaseWithStatus extends ReleaseRecord {
+  status: ReleaseStatus;
 }
