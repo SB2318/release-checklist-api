@@ -1,4 +1,4 @@
-# Release Checklist API
+# Release Checklist API (Practice)
 
 A GraphQL-powered backend for managing software releases and tracking release checklist progress.
 
