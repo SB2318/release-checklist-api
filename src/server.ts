@@ -1,22 +1,24 @@
-import { createApp } from "./app";
+import { createAppWithGraphQL } from "./app";
 import { env } from "./config/env";
 import { checkDatabaseConnection, closeDatabaseConnection } from "./db/pool";
-
-const app = createApp();
 
 const startServer = async () => {
   await checkDatabaseConnection();
 
   console.log("PostgreSQL connected successfully.");
 
+  const { app, apolloServer } = await createAppWithGraphQL();
+
   const server = app.listen(env.PORT, () => {
     console.log(
       `Release Checklist API running on http://localhost:${env.PORT}`,
     );
+    console.log(`GraphQL endpoint ready at http://localhost:${env.PORT}/graphql`);
   });
 
   server.once("error", async (error) => {
     console.error("HTTP server error:", error);
+    await apolloServer.stop().catch(() => {});
     await closeDatabaseConnection().catch(() => {});
     process.exit(1);
   });
@@ -46,6 +48,14 @@ const startServer = async () => {
       }
 
       let exitCode = 0;
+
+      try {
+        await apolloServer.stop();
+        console.log("Apollo Server stopped.");
+      } catch (apolloError) {
+        console.error("Apollo shutdown error:", apolloError);
+        exitCode = 1;
+      }
 
       try {
         await closeDatabaseConnection();
