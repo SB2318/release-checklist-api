@@ -1,211 +1,160 @@
-# Release Checklist API (Practice)
+# Release Checklist API
 
-A GraphQL-powered backend for managing software releases and tracking release checklist progress.
-
-The application allows developers to create releases, manage predefined checklist steps, update release information, and monitor release progress through automatically calculated statuses.
+A production-ready GraphQL backend for managing software releases and tracking completion of nine predefined checklist steps.
 
 ## Overview
 
-A release consists of:
+Each release contains:
 
-- Name (required)
+- Name (required, 1–255 characters)
 - Release date and time (required)
-- Additional information (optional)
-- Checklist completion states
-- Automatically calculated release status
-
-### Release Status
-
-The release status is derived from the completed checklist steps.
+- Additional information (optional, nullable)
+- Nine predefined checklist steps (shared in application code)
+- Dynamically calculated release status (never stored in PostgreSQL)
 
 | Condition | Status |
 |---|---|
-| No completed steps | `planned` |
-| At least one but not all steps completed | `ongoing` |
-| All steps completed | `done` |
-
-Users cannot manually modify the release status.
+| No completed steps | `PLANNED` |
+| At least one, fewer than all nine steps completed | `ONGOING` |
+| All nine steps completed | `DONE` |
 
 ## Technology Stack
 
-- Runtime: Node.js
-- Language: TypeScript
-- Framework: Express
-- API: GraphQL with Apollo Server
-- Database: PostgreSQL
-- Database driver: node-postgres (`pg`)
-- Validation: Zod
-- Testing: Vitest and Supertest
-- Containerization: Docker and Docker Compose
+- Node.js 22 + Express 5 + TypeScript
+- Apollo Server v6 + GraphQL 17
+- PostgreSQL 16 with `pg` (parameterized SQL, no ORM)
+- `node-pg-migrate` for database migrations
+- Swagger UI / OpenAPI 3.0.3
+- Zod for configuration and input validation
+- Vitest + Supertest for automated testing
+- Docker + Docker Compose + Caddy (HTTPS reverse proxy)
+- AWS Lightsail hosting
+- k6 for load testing
 
-## Project Structure
+## Architecture
 
 ```text
-backend/
-├── src/
-│   ├── config/
-│   ├── db/
-│   ├── graphql/
-│   ├── modules/
-│   │   └── releases/
-│   ├── shared/
-│   ├── app.ts
-│   └── server.ts
-├── tests/
-│   ├── unit/
-│   └── integration/
-├── Dockerfile
-├── docker-compose.yaml
-├── .env.example
-└── package.json
+Internet
+   │
+Domain / IP (Ports 80/443 only)
+   │
+Caddy Reverse Proxy (Automatic HTTPS)
+   │
+Release Checklist API (Node.js / Express / Apollo Server, non-root)
+   │
+Internal Docker Network (PostgreSQL port 5432 NOT publicly exposed)
+   │
+PostgreSQL 16 (Persistent Named Volume)
 ```
 
-## API
+## HTTP Endpoints
 
-The application exposes a GraphQL API.
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/health` | Liveness check (HTTP `200`) |
+| `GET` | `/ready` | Readiness check (PostgreSQL `SELECT 1`; HTTP `200` or `503`) |
+| `POST` | `/graphql` | GraphQL API endpoint |
+| `GET` | `/api-docs` | Interactive Swagger UI |
+| `GET` | `/api-docs.json` | OpenAPI 3.0.3 specification |
 
-**Endpoint:** `POST /graphql`
+## GraphQL API
 
 ### Queries
-
-| Operation | Description |
-|---|---|
-| `releases` | Retrieve all releases |
-| `release(id)` | Retrieve a specific release |
+- `releases: [Release!]!` — list all releases ordered by `release_date ASC`
+- `release(id: ID!): Release` — fetch one release by UUID
 
 ### Mutations
+- `createRelease(name: String!, releaseDate: String!, additionalInfo: String): Release!`
+- `updateRelease(id: ID!, additionalInfo: String): Release!`
+- `toggleReleaseStep(releaseId: ID!, stepId: ID!): Release!`
+- `deleteRelease(id: ID!): Boolean!`
 
-| Operation | Description |
-|---|---|
-| `createRelease` | Create a new release |
-| `updateRelease` | Update additional information |
-| `toggleStep` | Toggle a checklist step |
-| `deleteRelease` | Delete a release |
-
-### Health Check
-
-`GET /health`
-
-Returns the API health status.
-
-## Database Schema
-
-### releases
-
-| Column | Type | Description |
-|---|---|---|
-| id | UUID | Primary key |
-| name | VARCHAR(255) | Release name |
-| release_date | TIMESTAMPTZ | Scheduled release date |
-| additional_info | TEXT | Optional information |
-| completed_steps | TEXT[] | IDs of completed checklist steps |
-| created_at | TIMESTAMPTZ | Creation timestamp |
-| updated_at | TIMESTAMPTZ | Last update timestamp |
-
-Checklist definitions are maintained in application code and shared across all releases.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
-- Docker and Docker Compose
-
-### Local Setup
-
-Clone the repository and navigate to the backend directory.
+## Local Setup
 
 ```bash
-cd backend
 npm install
-```
-
-Create your environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Configure the required environment variables.
+Update `DATABASE_URL` in `.env` to point to a **dedicated** `release_checklist` PostgreSQL database (never run migrations against an unrelated database).
 
 ### Environment Variables
 
-```env
-NODE_ENV=development
-PORT=4000
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/release_checklist
-DB_POOL_MAX=10
-```
+See [.env.example](.env.example):
 
-### Run with Docker
+| Variable | Default | Description |
+|---|---|---|
+| `NODE_ENV` | `development` | `development`, `production`, or `test` |
+| `PORT` | `4000` | HTTP server port |
+| `DATABASE_URL` | *(required)* | PostgreSQL connection string (`postgres` hostname inside Docker) |
+| `DB_SSL` | `false` | Set `false` for internal Docker networking; `true` only if TLS is required |
+| `DB_POOL_MAX` | `10` | Maximum PostgreSQL pool connections |
+| `DB_IDLE_TIMEOUT_MS` | `30000` | Idle client timeout in ms |
+| `DB_CONNECTION_TIMEOUT_MS` | `5000` | Connection acquisition timeout in ms |
+| `DB_QUERY_TIMEOUT_MS` | `10000` | Client query and PostgreSQL `statement_timeout` in ms |
+| `CORS_ORIGIN` | `""` | Comma-separated allowed origins (blocks cross-origin in production when empty) |
+| `REQUEST_BODY_LIMIT` | `100kb` | Maximum JSON request body size |
+| `GRAPHQL_MAX_DEPTH` | `5` | Maximum GraphQL query depth |
+| `GRAPHQL_MAX_COMPLEXITY` | `100` | Maximum GraphQL query complexity score |
+| `GRAPHQL_INTROSPECTION` | dev: `true`, prod: `false` | Enable/disable GraphQL schema introspection |
 
-```bash
-docker compose up --build
-```
-
-### Run Locally
-
-```bash
-npm run dev
-```
-
-The GraphQL API will be available at:
-
-`http://localhost:4000/graphql`
-
-Health check:
-
-`http://localhost:4000/health`
-
-## Testing
-
-Run automated tests:
+## Database Migrations
 
 ```bash
+npm run db:up
+npm run db:down
+npm run db:create -- <migration-name>
+```
+
+## Docker Compose (Local)
+
+PostgreSQL runs on the internal Docker network only (port `5432` is not exposed to the host). A one-shot `migrate` service runs before `api` starts.
+
+```bash
+docker compose config
+docker compose build
+docker compose up -d
+docker compose ps
+docker compose logs -f api
+```
+
+## AWS Lightsail Deployment
+
+See the full guide and files in [deployment/lightsail/](deployment/lightsail/README.md):
+- [deployment/lightsail/README.md](deployment/lightsail/README.md) — step-by-step Lightsail deployment guide
+- [deployment/lightsail/docker-compose.prod.yml](deployment/lightsail/docker-compose.prod.yml) — production Compose (PostgreSQL + migrate + API + Caddy)
+- [deployment/lightsail/Caddyfile](deployment/lightsail/Caddyfile) — automatic HTTPS reverse proxy
+- [deployment/lightsail/deploy.sh](deployment/lightsail/deploy.sh) — repeatable deployment script
+- [deployment/lightsail/.env.production.example](deployment/lightsail/.env.production.example) — production env template
+- [deployment/lightsail/backup-and-restore.md](deployment/lightsail/backup-and-restore.md) — backup and restore guide
+
+Production URL formats (replace `YOUR-DOMAIN` after deployment):
+
+```text
+API: https://YOUR-DOMAIN/
+GraphQL: https://YOUR-DOMAIN/graphql
+Swagger: https://YOUR-DOMAIN/api-docs
+Health: https://YOUR-DOMAIN/health
+Readiness: https://YOUR-DOMAIN/ready
+```
+
+## Automated Tests
+
+```bash
+npx tsc --noEmit
 npm test
+npm run build
 ```
 
-Run tests with coverage:
+## Load Testing with k6
 
-```bash
-npm run test:coverage
+Run progressive concurrency benchmarks (10, 25, 50, 100, 200, 300 VUs) against the deployed Lightsail API:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File load-tests/run-benchmarks.ps1 -ApiUrl "https://YOUR-DOMAIN" -Duration "30s"
 ```
 
-Tests cover release status calculation, business logic, GraphQL operations and database interactions.
-
-## Performance Testing
-
-Load testing is performed using k6.
-
-The performance evaluation compares the initial implementation with the optimized implementation under identical test conditions.
-
-Metrics include:
-
-- Concurrent virtual users
-- Requests per second
-- p95 response latency
-- HTTP and GraphQL error rates
-- Failed and dropped iterations
-
-Actual benchmark results and optimization decisions will be documented after running the experiments.
-
-## Design Decisions
-
-1. **GraphQL:** Required by the assignment and provides a typed API through a single endpoint.
-2. **PostgreSQL:** Provides persistent and reliable storage.
-3. **Single-table model:** Checklist definitions are shared and do not need separate database records.
-4. **Derived status:** Avoids inconsistent status values by calculating them from completed steps.
-5. **Repository pattern:** Separates SQL operations from business logic.
-6. **Connection pooling:** Reuses PostgreSQL connections and avoids opening a new connection for every request.
-7. **Docker:** Makes local development and backend execution reproducible.
-8. **No authentication:** The assignment explicitly specifies a single-user application without user management.
-9. **No unnecessary LLM integration:** Release management does not require an LLM. Performance improvements will focus on application and database engineering.
-
-## Deployment
-
-The backend will be deployed as a Docker-based Node.js service.
-
-The PostgreSQL database will be hosted separately.
-
-Production URLs and deployment instructions will be added after deployment.
+Reports (currently pending live Lightsail deployment):
+- [load-tests/reports/baseline.md](load-tests/reports/baseline.md)
+- [load-tests/reports/optimized.md](load-tests/reports/optimized.md)
+- [load-tests/reports/comparison.md](load-tests/reports/comparison.md)
