@@ -1,4 +1,4 @@
-# Release Checklist Tool
+# Release Checklist Tool(Complete)
 
 A full-stack single-page application for managing software releases and tracking completion of nine predefined checklist steps.
 
